@@ -1,0 +1,1131 @@
+{
+  "source": "F:/AI漫剧所有资产/3D人物 动作包含骨骼",
+  "characters": {
+    "fox": {
+      "file": "fox.glb",
+      "material": "pbr",
+      "packs": [
+        "最终版本小狐狸10个动作.zip",
+        "最终版本小狐狸10个动作2.zip",
+        "最终版本小狐狸10个动作3.zip",
+        "最终版本小狐狸10个动作4.zip",
+        "最终版本小狐狸10个动作5.zip"
+      ],
+      "animationCount": 50,
+      "animations": [
+        {
+          "name": "human_000000",
+          "source": "最终版本小狐狸10个动作.zip"
+        },
+        {
+          "name": "human_000001",
+          "source": "最终版本小狐狸10个动作.zip"
+        },
+        {
+          "name": "human_000002",
+          "source": "最终版本小狐狸10个动作.zip"
+        },
+        {
+          "name": "human_000003",
+          "source": "最终版本小狐狸10个动作.zip"
+        },
+        {
+          "name": "human_000004",
+          "source": "最终版本小狐狸10个动作.zip"
+        },
+        {
+          "name": "human_000005",
+          "source": "最终版本小狐狸10个动作.zip"
+        },
+        {
+          "name": "human_000031",
+          "source": "最终版本小狐狸10个动作.zip"
+        },
+        {
+          "name": "human_000046",
+          "source": "最终版本小狐狸10个动作.zip"
+        },
+        {
+          "name": "human_000089",
+          "source": "最终版本小狐狸10个动作.zip"
+        },
+        {
+          "name": "human_000093",
+          "source": "最终版本小狐狸10个动作.zip"
+        },
+        {
+          "name": "human_000006",
+          "source": "最终版本小狐狸10个动作2.zip"
+        },
+        {
+          "name": "human_000007",
+          "source": "最终版本小狐狸10个动作2.zip"
+        },
+        {
+          "name": "human_000009",
+          "source": "最终版本小狐狸10个动作2.zip"
+        },
+        {
+          "name": "human_000010",
+          "source": "最终版本小狐狸10个动作2.zip"
+        },
+        {
+          "name": "human_000011",
+          "source": "最终版本小狐狸10个动作2.zip"
+        },
+        {
+          "name": "human_000012",
+          "source": "最终版本小狐狸10个动作2.zip"
+        },
+        {
+          "name": "human_000013",
+          "source": "最终版本小狐狸10个动作2.zip"
+        },
+        {
+          "name": "human_000014",
+          "source": "最终版本小狐狸10个动作2.zip"
+        },
+        {
+          "name": "human_000016",
+          "source": "最终版本小狐狸10个动作2.zip"
+        },
+        {
+          "name": "human_000074",
+          "source": "最终版本小狐狸10个动作2.zip"
+        },
+        {
+          "name": "human_000017",
+          "source": "最终版本小狐狸10个动作3.zip"
+        },
+        {
+          "name": "human_000018",
+          "source": "最终版本小狐狸10个动作3.zip"
+        },
+        {
+          "name": "human_000019",
+          "source": "最终版本小狐狸10个动作3.zip"
+        },
+        {
+          "name": "human_000020",
+          "source": "最终版本小狐狸10个动作3.zip"
+        },
+        {
+          "name": "human_000021",
+          "source": "最终版本小狐狸10个动作3.zip"
+        },
+        {
+          "name": "human_000026",
+          "source": "最终版本小狐狸10个动作3.zip"
+        },
+        {
+          "name": "human_000027",
+          "source": "最终版本小狐狸10个动作3.zip"
+        },
+        {
+          "name": "human_000075",
+          "source": "最终版本小狐狸10个动作3.zip"
+        },
+        {
+          "name": "human_000083",
+          "source": "最终版本小狐狸10个动作3.zip"
+        },
+        {
+          "name": "human_000091",
+          "source": "最终版本小狐狸10个动作3.zip"
+        },
+        {
+          "name": "human_000032",
+          "source": "最终版本小狐狸10个动作4.zip"
+        },
+        {
+          "name": "human_000033",
+          "source": "最终版本小狐狸10个动作4.zip"
+        },
+        {
+          "name": "human_000034",
+          "source": "最终版本小狐狸10个动作4.zip"
+        },
+        {
+          "name": "human_000035",
+          "source": "最终版本小狐狸10个动作4.zip"
+        },
+        {
+          "name": "human_000038",
+          "source": "最终版本小狐狸10个动作4.zip"
+        },
+        {
+          "name": "human_000039",
+          "source": "最终版本小狐狸10个动作4.zip"
+        },
+        {
+          "name": "human_000042",
+          "source": "最终版本小狐狸10个动作4.zip"
+        },
+        {
+          "name": "human_000047",
+          "source": "最终版本小狐狸10个动作4.zip"
+        },
+        {
+          "name": "human_000076",
+          "source": "最终版本小狐狸10个动作4.zip"
+        },
+        {
+          "name": "human_000084",
+          "source": "最终版本小狐狸10个动作4.zip"
+        },
+        {
+          "name": "human_000048",
+          "source": "最终版本小狐狸10个动作5.zip"
+        },
+        {
+          "name": "human_000050",
+          "source": "最终版本小狐狸10个动作5.zip"
+        },
+        {
+          "name": "human_000051",
+          "source": "最终版本小狐狸10个动作5.zip"
+        },
+        {
+          "name": "human_000056",
+          "source": "最终版本小狐狸10个动作5.zip"
+        },
+        {
+          "name": "human_000057",
+          "source": "最终版本小狐狸10个动作5.zip"
+        },
+        {
+          "name": "human_000061",
+          "source": "最终版本小狐狸10个动作5.zip"
+        },
+        {
+          "name": "human_000062",
+          "source": "最终版本小狐狸10个动作5.zip"
+        },
+        {
+          "name": "human_000079",
+          "source": "最终版本小狐狸10个动作5.zip"
+        },
+        {
+          "name": "human_000080",
+          "source": "最终版本小狐狸10个动作5.zip"
+        },
+        {
+          "name": "human_000085",
+          "source": "最终版本小狐狸10个动作5.zip"
+        }
+      ],
+      "bytes": 22600044
+    },
+    "fox-shaded": {
+      "file": "fox-shaded.glb",
+      "material": "shaded",
+      "packs": [
+        "最终版本小狐狸10个动作.zip",
+        "最终版本小狐狸10个动作2.zip",
+        "最终版本小狐狸10个动作3.zip",
+        "最终版本小狐狸10个动作4.zip",
+        "最终版本小狐狸10个动作5.zip"
+      ],
+      "animationCount": 50,
+      "animations": [
+        {
+          "name": "human_000000",
+          "source": "最终版本小狐狸10个动作.zip"
+        },
+        {
+          "name": "human_000001",
+          "source": "最终版本小狐狸10个动作.zip"
+        },
+        {
+          "name": "human_000002",
+          "source": "最终版本小狐狸10个动作.zip"
+        },
+        {
+          "name": "human_000003",
+          "source": "最终版本小狐狸10个动作.zip"
+        },
+        {
+          "name": "human_000004",
+          "source": "最终版本小狐狸10个动作.zip"
+        },
+        {
+          "name": "human_000005",
+          "source": "最终版本小狐狸10个动作.zip"
+        },
+        {
+          "name": "human_000031",
+          "source": "最终版本小狐狸10个动作.zip"
+        },
+        {
+          "name": "human_000046",
+          "source": "最终版本小狐狸10个动作.zip"
+        },
+        {
+          "name": "human_000089",
+          "source": "最终版本小狐狸10个动作.zip"
+        },
+        {
+          "name": "human_000093",
+          "source": "最终版本小狐狸10个动作.zip"
+        },
+        {
+          "name": "human_000006",
+          "source": "最终版本小狐狸10个动作2.zip"
+        },
+        {
+          "name": "human_000007",
+          "source": "最终版本小狐狸10个动作2.zip"
+        },
+        {
+          "name": "human_000009",
+          "source": "最终版本小狐狸10个动作2.zip"
+        },
+        {
+          "name": "human_000010",
+          "source": "最终版本小狐狸10个动作2.zip"
+        },
+        {
+          "name": "human_000011",
+          "source": "最终版本小狐狸10个动作2.zip"
+        },
+        {
+          "name": "human_000012",
+          "source": "最终版本小狐狸10个动作2.zip"
+        },
+        {
+          "name": "human_000013",
+          "source": "最终版本小狐狸10个动作2.zip"
+        },
+        {
+          "name": "human_000014",
+          "source": "最终版本小狐狸10个动作2.zip"
+        },
+        {
+          "name": "human_000016",
+          "source": "最终版本小狐狸10个动作2.zip"
+        },
+        {
+          "name": "human_000074",
+          "source": "最终版本小狐狸10个动作2.zip"
+        },
+        {
+          "name": "human_000017",
+          "source": "最终版本小狐狸10个动作3.zip"
+        },
+        {
+          "name": "human_000018",
+          "source": "最终版本小狐狸10个动作3.zip"
+        },
+        {
+          "name": "human_000019",
+          "source": "最终版本小狐狸10个动作3.zip"
+        },
+        {
+          "name": "human_000020",
+          "source": "最终版本小狐狸10个动作3.zip"
+        },
+        {
+          "name": "human_000021",
+          "source": "最终版本小狐狸10个动作3.zip"
+        },
+        {
+          "name": "human_000026",
+          "source": "最终版本小狐狸10个动作3.zip"
+        },
+        {
+          "name": "human_000027",
+          "source": "最终版本小狐狸10个动作3.zip"
+        },
+        {
+          "name": "human_000075",
+          "source": "最终版本小狐狸10个动作3.zip"
+        },
+        {
+          "name": "human_000083",
+          "source": "最终版本小狐狸10个动作3.zip"
+        },
+        {
+          "name": "human_000091",
+          "source": "最终版本小狐狸10个动作3.zip"
+        },
+        {
+          "name": "human_000032",
+          "source": "最终版本小狐狸10个动作4.zip"
+        },
+        {
+          "name": "human_000033",
+          "source": "最终版本小狐狸10个动作4.zip"
+        },
+        {
+          "name": "human_000034",
+          "source": "最终版本小狐狸10个动作4.zip"
+        },
+        {
+          "name": "human_000035",
+          "source": "最终版本小狐狸10个动作4.zip"
+        },
+        {
+          "name": "human_000038",
+          "source": "最终版本小狐狸10个动作4.zip"
+        },
+        {
+          "name": "human_000039",
+          "source": "最终版本小狐狸10个动作4.zip"
+        },
+        {
+          "name": "human_000042",
+          "source": "最终版本小狐狸10个动作4.zip"
+        },
+        {
+          "name": "human_000047",
+          "source": "最终版本小狐狸10个动作4.zip"
+        },
+        {
+          "name": "human_000076",
+          "source": "最终版本小狐狸10个动作4.zip"
+        },
+        {
+          "name": "human_000084",
+          "source": "最终版本小狐狸10个动作4.zip"
+        },
+        {
+          "name": "human_000048",
+          "source": "最终版本小狐狸10个动作5.zip"
+        },
+        {
+          "name": "human_000050",
+          "source": "最终版本小狐狸10个动作5.zip"
+        },
+        {
+          "name": "human_000051",
+          "source": "最终版本小狐狸10个动作5.zip"
+        },
+        {
+          "name": "human_000056",
+          "source": "最终版本小狐狸10个动作5.zip"
+        },
+        {
+          "name": "human_000057",
+          "source": "最终版本小狐狸10个动作5.zip"
+        },
+        {
+          "name": "human_000061",
+          "source": "最终版本小狐狸10个动作5.zip"
+        },
+        {
+          "name": "human_000062",
+          "source": "最终版本小狐狸10个动作5.zip"
+        },
+        {
+          "name": "human_000079",
+          "source": "最终版本小狐狸10个动作5.zip"
+        },
+        {
+          "name": "human_000080",
+          "source": "最终版本小狐狸10个动作5.zip"
+        },
+        {
+          "name": "human_000085",
+          "source": "最终版本小狐狸10个动作5.zip"
+        }
+      ],
+      "bytes": 17203404
+    },
+    "rora": {
+      "file": "rora.glb",
+      "material": "pbr",
+      "packs": [
+        "最终版本小狐狸女友rora10个动作.zip",
+        "最终版本小狐狸女友rora10个动作2.zip",
+        "最终版本小狐狸女友rora10个动作3.zip",
+        "最终版本小狐狸女友rora10个动作4.zip",
+        "最终版本小狐狸女友rora10个动作5.zip"
+      ],
+      "animationCount": 50,
+      "animations": [
+        {
+          "name": "human_000000",
+          "source": "最终版本小狐狸女友rora10个动作.zip"
+        },
+        {
+          "name": "human_000001",
+          "source": "最终版本小狐狸女友rora10个动作.zip"
+        },
+        {
+          "name": "human_000002",
+          "source": "最终版本小狐狸女友rora10个动作.zip"
+        },
+        {
+          "name": "human_000003",
+          "source": "最终版本小狐狸女友rora10个动作.zip"
+        },
+        {
+          "name": "human_000004",
+          "source": "最终版本小狐狸女友rora10个动作.zip"
+        },
+        {
+          "name": "human_000005",
+          "source": "最终版本小狐狸女友rora10个动作.zip"
+        },
+        {
+          "name": "human_000031",
+          "source": "最终版本小狐狸女友rora10个动作.zip"
+        },
+        {
+          "name": "human_000046",
+          "source": "最终版本小狐狸女友rora10个动作.zip"
+        },
+        {
+          "name": "human_000089",
+          "source": "最终版本小狐狸女友rora10个动作.zip"
+        },
+        {
+          "name": "human_000093",
+          "source": "最终版本小狐狸女友rora10个动作.zip"
+        },
+        {
+          "name": "human_000006",
+          "source": "最终版本小狐狸女友rora10个动作2.zip"
+        },
+        {
+          "name": "human_000007",
+          "source": "最终版本小狐狸女友rora10个动作2.zip"
+        },
+        {
+          "name": "human_000009",
+          "source": "最终版本小狐狸女友rora10个动作2.zip"
+        },
+        {
+          "name": "human_000010",
+          "source": "最终版本小狐狸女友rora10个动作2.zip"
+        },
+        {
+          "name": "human_000011",
+          "source": "最终版本小狐狸女友rora10个动作2.zip"
+        },
+        {
+          "name": "human_000014",
+          "source": "最终版本小狐狸女友rora10个动作2.zip"
+        },
+        {
+          "name": "human_000016",
+          "source": "最终版本小狐狸女友rora10个动作2.zip"
+        },
+        {
+          "name": "human_000017",
+          "source": "最终版本小狐狸女友rora10个动作2.zip"
+        },
+        {
+          "name": "human_000018",
+          "source": "最终版本小狐狸女友rora10个动作2.zip"
+        },
+        {
+          "name": "human_000019",
+          "source": "最终版本小狐狸女友rora10个动作2.zip"
+        },
+        {
+          "name": "human_000022",
+          "source": "最终版本小狐狸女友rora10个动作3.zip"
+        },
+        {
+          "name": "human_000024",
+          "source": "最终版本小狐狸女友rora10个动作3.zip"
+        },
+        {
+          "name": "human_000025",
+          "source": "最终版本小狐狸女友rora10个动作3.zip"
+        },
+        {
+          "name": "human_000027",
+          "source": "最终版本小狐狸女友rora10个动作3.zip"
+        },
+        {
+          "name": "human_000030",
+          "source": "最终版本小狐狸女友rora10个动作3.zip"
+        },
+        {
+          "name": "human_000075",
+          "source": "最终版本小狐狸女友rora10个动作3.zip"
+        },
+        {
+          "name": "human_000083",
+          "source": "最终版本小狐狸女友rora10个动作3.zip"
+        },
+        {
+          "name": "human_000090",
+          "source": "最终版本小狐狸女友rora10个动作3.zip"
+        },
+        {
+          "name": "human_000091",
+          "source": "最终版本小狐狸女友rora10个动作3.zip"
+        },
+        {
+          "name": "human_000092",
+          "source": "最终版本小狐狸女友rora10个动作3.zip"
+        },
+        {
+          "name": "human_000032",
+          "source": "最终版本小狐狸女友rora10个动作4.zip"
+        },
+        {
+          "name": "human_000033",
+          "source": "最终版本小狐狸女友rora10个动作4.zip"
+        },
+        {
+          "name": "human_000034",
+          "source": "最终版本小狐狸女友rora10个动作4.zip"
+        },
+        {
+          "name": "human_000035",
+          "source": "最终版本小狐狸女友rora10个动作4.zip"
+        },
+        {
+          "name": "human_000038",
+          "source": "最终版本小狐狸女友rora10个动作4.zip"
+        },
+        {
+          "name": "human_000039",
+          "source": "最终版本小狐狸女友rora10个动作4.zip"
+        },
+        {
+          "name": "human_000042",
+          "source": "最终版本小狐狸女友rora10个动作4.zip"
+        },
+        {
+          "name": "human_000043",
+          "source": "最终版本小狐狸女友rora10个动作4.zip"
+        },
+        {
+          "name": "human_000047",
+          "source": "最终版本小狐狸女友rora10个动作4.zip"
+        },
+        {
+          "name": "human_000076",
+          "source": "最终版本小狐狸女友rora10个动作4.zip"
+        },
+        {
+          "name": "human_000051",
+          "source": "最终版本小狐狸女友rora10个动作5.zip"
+        },
+        {
+          "name": "human_000055",
+          "source": "最终版本小狐狸女友rora10个动作5.zip"
+        },
+        {
+          "name": "human_000056",
+          "source": "最终版本小狐狸女友rora10个动作5.zip"
+        },
+        {
+          "name": "human_000057",
+          "source": "最终版本小狐狸女友rora10个动作5.zip"
+        },
+        {
+          "name": "human_000061",
+          "source": "最终版本小狐狸女友rora10个动作5.zip"
+        },
+        {
+          "name": "human_000065",
+          "source": "最终版本小狐狸女友rora10个动作5.zip"
+        },
+        {
+          "name": "human_000079",
+          "source": "最终版本小狐狸女友rora10个动作5.zip"
+        },
+        {
+          "name": "human_000080",
+          "source": "最终版本小狐狸女友rora10个动作5.zip"
+        },
+        {
+          "name": "human_000085",
+          "source": "最终版本小狐狸女友rora10个动作5.zip"
+        },
+        {
+          "name": "human_000086",
+          "source": "最终版本小狐狸女友rora10个动作5.zip"
+        }
+      ],
+      "bytes": 21274796
+    },
+    "rora-shaded": {
+      "file": "rora-shaded.glb",
+      "material": "shaded",
+      "packs": [
+        "最终版本小狐狸女友rora10个动作.zip",
+        "最终版本小狐狸女友rora10个动作2.zip",
+        "最终版本小狐狸女友rora10个动作3.zip",
+        "最终版本小狐狸女友rora10个动作4.zip",
+        "最终版本小狐狸女友rora10个动作5.zip"
+      ],
+      "animationCount": 50,
+      "animations": [
+        {
+          "name": "human_000000",
+          "source": "最终版本小狐狸女友rora10个动作.zip"
+        },
+        {
+          "name": "human_000001",
+          "source": "最终版本小狐狸女友rora10个动作.zip"
+        },
+        {
+          "name": "human_000002",
+          "source": "最终版本小狐狸女友rora10个动作.zip"
+        },
+        {
+          "name": "human_000003",
+          "source": "最终版本小狐狸女友rora10个动作.zip"
+        },
+        {
+          "name": "human_000004",
+          "source": "最终版本小狐狸女友rora10个动作.zip"
+        },
+        {
+          "name": "human_000005",
+          "source": "最终版本小狐狸女友rora10个动作.zip"
+        },
+        {
+          "name": "human_000031",
+          "source": "最终版本小狐狸女友rora10个动作.zip"
+        },
+        {
+          "name": "human_000046",
+          "source": "最终版本小狐狸女友rora10个动作.zip"
+        },
+        {
+          "name": "human_000089",
+          "source": "最终版本小狐狸女友rora10个动作.zip"
+        },
+        {
+          "name": "human_000093",
+          "source": "最终版本小狐狸女友rora10个动作.zip"
+        },
+        {
+          "name": "human_000006",
+          "source": "最终版本小狐狸女友rora10个动作2.zip"
+        },
+        {
+          "name": "human_000007",
+          "source": "最终版本小狐狸女友rora10个动作2.zip"
+        },
+        {
+          "name": "human_000009",
+          "source": "最终版本小狐狸女友rora10个动作2.zip"
+        },
+        {
+          "name": "human_000010",
+          "source": "最终版本小狐狸女友rora10个动作2.zip"
+        },
+        {
+          "name": "human_000011",
+          "source": "最终版本小狐狸女友rora10个动作2.zip"
+        },
+        {
+          "name": "human_000014",
+          "source": "最终版本小狐狸女友rora10个动作2.zip"
+        },
+        {
+          "name": "human_000016",
+          "source": "最终版本小狐狸女友rora10个动作2.zip"
+        },
+        {
+          "name": "human_000017",
+          "source": "最终版本小狐狸女友rora10个动作2.zip"
+        },
+        {
+          "name": "human_000018",
+          "source": "最终版本小狐狸女友rora10个动作2.zip"
+        },
+        {
+          "name": "human_000019",
+          "source": "最终版本小狐狸女友rora10个动作2.zip"
+        },
+        {
+          "name": "human_000022",
+          "source": "最终版本小狐狸女友rora10个动作3.zip"
+        },
+        {
+          "name": "human_000024",
+          "source": "最终版本小狐狸女友rora10个动作3.zip"
+        },
+        {
+          "name": "human_000025",
+          "source": "最终版本小狐狸女友rora10个动作3.zip"
+        },
+        {
+          "name": "human_000027",
+          "source": "最终版本小狐狸女友rora10个动作3.zip"
+        },
+        {
+          "name": "human_000030",
+          "source": "最终版本小狐狸女友rora10个动作3.zip"
+        },
+        {
+          "name": "human_000075",
+          "source": "最终版本小狐狸女友rora10个动作3.zip"
+        },
+        {
+          "name": "human_000083",
+          "source": "最终版本小狐狸女友rora10个动作3.zip"
+        },
+        {
+          "name": "human_000090",
+          "source": "最终版本小狐狸女友rora10个动作3.zip"
+        },
+        {
+          "name": "human_000091",
+          "source": "最终版本小狐狸女友rora10个动作3.zip"
+        },
+        {
+          "name": "human_000092",
+          "source": "最终版本小狐狸女友rora10个动作3.zip"
+        },
+        {
+          "name": "human_000032",
+          "source": "最终版本小狐狸女友rora10个动作4.zip"
+        },
+        {
+          "name": "human_000033",
+          "source": "最终版本小狐狸女友rora10个动作4.zip"
+        },
+        {
+          "name": "human_000034",
+          "source": "最终版本小狐狸女友rora10个动作4.zip"
+        },
+        {
+          "name": "human_000035",
+          "source": "最终版本小狐狸女友rora10个动作4.zip"
+        },
+        {
+          "name": "human_000038",
+          "source": "最终版本小狐狸女友rora10个动作4.zip"
+        },
+        {
+          "name": "human_000039",
+          "source": "最终版本小狐狸女友rora10个动作4.zip"
+        },
+        {
+          "name": "human_000042",
+          "source": "最终版本小狐狸女友rora10个动作4.zip"
+        },
+        {
+          "name": "human_000043",
+          "source": "最终版本小狐狸女友rora10个动作4.zip"
+        },
+        {
+          "name": "human_000047",
+          "source": "最终版本小狐狸女友rora10个动作4.zip"
+        },
+        {
+          "name": "human_000076",
+          "source": "最终版本小狐狸女友rora10个动作4.zip"
+        },
+        {
+          "name": "human_000051",
+          "source": "最终版本小狐狸女友rora10个动作5.zip"
+        },
+        {
+          "name": "human_000055",
+          "source": "最终版本小狐狸女友rora10个动作5.zip"
+        },
+        {
+          "name": "human_000056",
+          "source": "最终版本小狐狸女友rora10个动作5.zip"
+        },
+        {
+          "name": "human_000057",
+          "source": "最终版本小狐狸女友rora10个动作5.zip"
+        },
+        {
+          "name": "human_000061",
+          "source": "最终版本小狐狸女友rora10个动作5.zip"
+        },
+        {
+          "name": "human_000065",
+          "source": "最终版本小狐狸女友rora10个动作5.zip"
+        },
+        {
+          "name": "human_000079",
+          "source": "最终版本小狐狸女友rora10个动作5.zip"
+        },
+        {
+          "name": "human_000080",
+          "source": "最终版本小狐狸女友rora10个动作5.zip"
+        },
+        {
+          "name": "human_000085",
+          "source": "最终版本小狐狸女友rora10个动作5.zip"
+        },
+        {
+          "name": "human_000086",
+          "source": "最终版本小狐狸女友rora10个动作5.zip"
+        }
+      ],
+      "bytes": 16647236
+    },
+    "beast": {
+      "file": "beast.glb",
+      "material": "pbr",
+      "packs": [
+        "神兽10动作.zip",
+        "神兽10动作2.zip",
+        "神兽10动作3.zip"
+      ],
+      "animationCount": 30,
+      "animations": [
+        {
+          "name": "canine_000001",
+          "source": "神兽10动作.zip"
+        },
+        {
+          "name": "canine_000002",
+          "source": "神兽10动作.zip"
+        },
+        {
+          "name": "canine_000007",
+          "source": "神兽10动作.zip"
+        },
+        {
+          "name": "canine_000010",
+          "source": "神兽10动作.zip"
+        },
+        {
+          "name": "canine_000011",
+          "source": "神兽10动作.zip"
+        },
+        {
+          "name": "canine_000014",
+          "source": "神兽10动作.zip"
+        },
+        {
+          "name": "canine_000015",
+          "source": "神兽10动作.zip"
+        },
+        {
+          "name": "canine_000020",
+          "source": "神兽10动作.zip"
+        },
+        {
+          "name": "canine_000030",
+          "source": "神兽10动作.zip"
+        },
+        {
+          "name": "canine_000034",
+          "source": "神兽10动作.zip"
+        },
+        {
+          "name": "canine_000000",
+          "source": "神兽10动作2.zip"
+        },
+        {
+          "name": "canine_000012",
+          "source": "神兽10动作2.zip"
+        },
+        {
+          "name": "canine_000013",
+          "source": "神兽10动作2.zip"
+        },
+        {
+          "name": "canine_000016",
+          "source": "神兽10动作2.zip"
+        },
+        {
+          "name": "canine_000017",
+          "source": "神兽10动作2.zip"
+        },
+        {
+          "name": "canine_000018",
+          "source": "神兽10动作2.zip"
+        },
+        {
+          "name": "canine_000019",
+          "source": "神兽10动作2.zip"
+        },
+        {
+          "name": "canine_000021",
+          "source": "神兽10动作2.zip"
+        },
+        {
+          "name": "canine_000024",
+          "source": "神兽10动作2.zip"
+        },
+        {
+          "name": "canine_000033",
+          "source": "神兽10动作2.zip"
+        },
+        {
+          "name": "canine_000003",
+          "source": "神兽10动作3.zip"
+        },
+        {
+          "name": "canine_000004",
+          "source": "神兽10动作3.zip"
+        },
+        {
+          "name": "canine_000006",
+          "source": "神兽10动作3.zip"
+        },
+        {
+          "name": "canine_000008",
+          "source": "神兽10动作3.zip"
+        },
+        {
+          "name": "canine_000009",
+          "source": "神兽10动作3.zip"
+        },
+        {
+          "name": "canine_000025",
+          "source": "神兽10动作3.zip"
+        },
+        {
+          "name": "canine_000026",
+          "source": "神兽10动作3.zip"
+        },
+        {
+          "name": "canine_000028",
+          "source": "神兽10动作3.zip"
+        },
+        {
+          "name": "canine_000029",
+          "source": "神兽10动作3.zip"
+        },
+        {
+          "name": "canine_000032",
+          "source": "神兽10动作3.zip"
+        }
+      ],
+      "bytes": 16996000
+    },
+    "beast-shaded": {
+      "file": "beast-shaded.glb",
+      "material": "shaded",
+      "packs": [
+        "神兽10动作.zip",
+        "神兽10动作2.zip",
+        "神兽10动作3.zip"
+      ],
+      "animationCount": 30,
+      "animations": [
+        {
+          "name": "canine_000001",
+          "source": "神兽10动作.zip"
+        },
+        {
+          "name": "canine_000002",
+          "source": "神兽10动作.zip"
+        },
+        {
+          "name": "canine_000007",
+          "source": "神兽10动作.zip"
+        },
+        {
+          "name": "canine_000010",
+          "source": "神兽10动作.zip"
+        },
+        {
+          "name": "canine_000011",
+          "source": "神兽10动作.zip"
+        },
+        {
+          "name": "canine_000014",
+          "source": "神兽10动作.zip"
+        },
+        {
+          "name": "canine_000015",
+          "source": "神兽10动作.zip"
+        },
+        {
+          "name": "canine_000020",
+          "source": "神兽10动作.zip"
+        },
+        {
+          "name": "canine_000030",
+          "source": "神兽10动作.zip"
+        },
+        {
+          "name": "canine_000034",
+          "source": "神兽10动作.zip"
+        },
+        {
+          "name": "canine_000000",
+          "source": "神兽10动作2.zip"
+        },
+        {
+          "name": "canine_000012",
+          "source": "神兽10动作2.zip"
+        },
+        {
+          "name": "canine_000013",
+          "source": "神兽10动作2.zip"
+        },
+        {
+          "name": "canine_000016",
+          "source": "神兽10动作2.zip"
+        },
+        {
+          "name": "canine_000017",
+          "source": "神兽10动作2.zip"
+        },
+        {
+          "name": "canine_000018",
+          "source": "神兽10动作2.zip"
+        },
+        {
+          "name": "canine_000019",
+          "source": "神兽10动作2.zip"
+        },
+        {
+          "name": "canine_000021",
+          "source": "神兽10动作2.zip"
+        },
+        {
+          "name": "canine_000024",
+          "source": "神兽10动作2.zip"
+        },
+        {
+          "name": "canine_000033",
+          "source": "神兽10动作2.zip"
+        },
+        {
+          "name": "canine_000003",
+          "source": "神兽10动作3.zip"
+        },
+        {
+          "name": "canine_000004",
+          "source": "神兽10动作3.zip"
+        },
+        {
+          "name": "canine_000006",
+          "source": "神兽10动作3.zip"
+        },
+        {
+          "name": "canine_000008",
+          "source": "神兽10动作3.zip"
+        },
+        {
+          "name": "canine_000009",
+          "source": "神兽10动作3.zip"
+        },
+        {
+          "name": "canine_000025",
+          "source": "神兽10动作3.zip"
+        },
+        {
+          "name": "canine_000026",
+          "source": "神兽10动作3.zip"
+        },
+        {
+          "name": "canine_000028",
+          "source": "神兽10动作3.zip"
+        },
+        {
+          "name": "canine_000029",
+          "source": "神兽10动作3.zip"
+        },
+        {
+          "name": "canine_000032",
+          "source": "神兽10动作3.zip"
+        }
+      ],
+      "bytes": 9798200
+    }
+  }
+}

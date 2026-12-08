@@ -1,0 +1,297 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #dceaf3; font-family: "PingFang SC", "Microsoft YaHei", sans-serif; }
+canvas { display: block; }
+#hud { position: absolute; top: 18px; left: 20px; padding: 10px 14px; border-radius: 10px; background: rgba(255,255,255,.82); border: 1px solid rgba(180,198,210,.7); pointer-events: none; color: #24313b; }
+.scene-title { font-size: 18px; font-weight: 600; letter-spacing: .5px; }
+.hint { margin-top: 5px; font-size: 12px; color: #4d606d; }
+.panel { position: absolute; right: 20px; top: 18px; width: 316px; max-height: calc(100% - 36px); overflow-y: auto; padding: 16px; border-radius: 12px; background: rgba(255,255,255,.94); border: 1px solid #cfdae2; box-shadow: 0 8px 24px rgba(38,56,70,.12); color: #24313b; }
+.panel.hidden { display: none; }
+.panel-title { font-size: 15px; font-weight: 600; margin-bottom: 10px; }
+.selected { font-size: 13px; padding: 8px 10px; border-radius: 8px; background: #f1f5f8; margin-bottom: 10px; min-height: 34px; white-space: pre-line; line-height: 1.5; }
+.buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+button { font: inherit; font-size: 12px; padding: 7px 10px; border: 1px solid #b9cad6; border-radius: 7px; background: #fff; color: #24313b; cursor: pointer; }
+button:hover { background: #eaf3f9; }
+.tip { margin-top: 10px; font-size: 11px; line-height: 1.6; color: #657986; }
+/* 交互提示：靠近椅子 / 床时浮在画面下方中间 */
+.prompt { position: absolute; left: 50%; bottom: 64px; transform: translate(-50%, 8px); padding: 7px 15px; border-radius: 18px; background: rgba(255, 255, 255, .94); border: 1px solid rgba(180, 198, 210, .8); box-shadow: 0 6px 18px rgba(38, 56, 70, .12); color: #24313b; font-size: 13px; letter-spacing: .3px; opacity: 0; transition: opacity .16s, transform .16s; pointer-events: none; }
+.prompt.show { opacity: 1; transform: translate(-50%, 0); }
+.toast { position: absolute; left: 50%; top: 28px; transform: translateX(-50%); padding: 8px 16px; border-radius: 20px; background: rgba(36,49,59,.88); color: #fff; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.toast.show { opacity: 1; }
+.vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, rgba(20,35,45,0) 52%, rgba(20,35,45,.16) 100%); }
+.fade { position: absolute; inset: 0; background: #162029; opacity: 0; transition: opacity .18s; pointer-events: none; }
+.fade.show { opacity: 1; }
+body.editing { cursor: grab; }
+body.dragging { cursor: grabbing; }
+
+/* ---- 家具仓库 ---- */
+.panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.panel-head .panel-title { margin-bottom: 0; }
+button.ghost { padding: 4px 9px; font-size: 11px; color: #4d606d; border-color: #d3dee6; background: #f6f9fb; }
+button.danger { color: #a4392f; border-color: #e2c0bb; background: #fdf4f2; }
+button.danger:hover { background: #fbe9e6; }
+button:disabled { opacity: .45; cursor: default; }
+.actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+.actions button { padding: 6px 4px; font-size: 11px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+.tabs button { padding: 4px 9px; font-size: 11px; border-radius: 20px; background: #f3f7fa; }
+.tabs button.active { background: #2f4a5c; border-color: #2f4a5c; color: #fff; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+.card { text-align: left; padding: 7px 8px; border-radius: 8px; border: 1px solid #dbe5ec; background: #fbfdfe; line-height: 1.35; }
+.card:hover { background: #eff7fc; border-color: #a8c6da; }
+.card .card-name { display: block; font-size: 12px; color: #22303a; }
+.card .card-meta { display: block; font-size: 10px; color: #7c8d99; margin-top: 1px; }
+.card .card-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
+
+/* ---- 小地图 / 探索度 ---- */
+.minimap {
+  position: absolute; right: 20px; bottom: 20px; padding: 8px 8px 6px;
+  border-radius: 13px; background: rgba(14, 20, 28, .80);
+  border: 1px solid rgba(126, 156, 196, .26);
+  box-shadow: 0 10px 28px rgba(16, 26, 38, .28);
+  backdrop-filter: blur(6px); pointer-events: none;
+  transition: opacity .18s;
+}
+.minimap #minimap { width: 180px; height: 180px; border-radius: 9px; }
+.mm-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; padding: 0 2px; font-size: 11px; letter-spacing: .3px; color: #9db0c6; }
+.mm-foot #mmPct { color: #e8c17a; font-variant-numeric: tabular-nums; }
+body.editing .minimap { opacity: 0; }
+
+/* ---- 时段 ---- */
+.title-row { display: flex; align-items: baseline; gap: 10px; }
+.clock {
+  font-size: 11px; letter-spacing: .4px; color: #5a6f7d;
+  padding: 2px 7px; border-radius: 9px; background: #eef4f8;
+  border: 1px solid #d5e2ea; font-variant-numeric: tabular-nums;
+}
+
+/* ---- 居民对话 ---- */
+.dialog {
+  position: absolute; left: 50%; bottom: 108px; transform: translateX(-50%);
+  width: min(460px, calc(100% - 48px)); padding: 12px 16px 10px;
+  border-radius: 14px; background: rgba(250, 252, 253, .96);
+  border: 1px solid rgba(150, 178, 198, .75);
+  box-shadow: 0 14px 36px rgba(24, 40, 54, .22);
+  color: #24313b; pointer-events: none; transition: opacity .18s, transform .18s;
+}
+.dialog.hidden { opacity: 0; transform: translate(-50%, 10px); visibility: hidden; }
+.dialog-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.dialog-name { font-size: 15px; font-weight: 700; color: #2f4a5c; }
+.dialog-role { font-size: 11px; color: #7b8e9c; }
+.dialog-text { font-size: 14px; line-height: 1.65; min-height: 46px; }
+.dialog-choices { display: flex; flex-direction: column; gap: 6px; margin-top: 9px; }
+.dialog-choices[hidden] { display: none; }
+.dialog-choice { text-align: left; border: 1px solid rgba(47,74,92,.24); border-radius: 9px; background: rgba(255,255,255,.62); color: #2f4a5c; padding: 7px 10px; font: inherit; cursor: pointer; }
+.dialog-choice:hover, .dialog-choice:focus-visible { background: rgba(255,255,255,.95); border-color: rgba(47,74,92,.48); outline: none; }
+.dialog-foot { margin-top: 6px; text-align: right; font-size: 11px; color: #8295a2; }
+
+/* ---- 世界币 / 购物篮 ---- */
+.wallet-row { display: flex; align-items: center; gap: 6px; margin-top: 7px; font-size: 12px; }
+.wallet-row .coin { color: #b8862f; font-size: 14px; line-height: 1; }
+.wallet-row .coins { font-weight: 700; font-variant-numeric: tabular-nums; color: #7a5a1e; }
+.wallet-row .coin-unit { font-size: 11px; color: #6b7d8a; }
+.wallet-row .basket {
+  margin-left: 4px; padding: 1px 8px; border-radius: 9px;
+  background: #eef4f8; border: 1px solid #d5e2ea; color: #6b7d8a; font-size: 11px;
+  font-variant-numeric: tabular-nums; transition: background .16s, color .16s;
+}
+.wallet-row .basket.filled { background: #fdf3dd; border-color: #e8cfa0; color: #8a6420; }
+
+/* ---- 直播状态 / 台词字幕 ---- */
+.live-row { display: flex; align-items: center; gap: 7px; margin-top: 6px; font-size: 11px; color: #6b7d8a; }
+.live-row .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #9fb0bb; transition: background .2s; }
+.live-row.on .live-dot { background: #d9534b; animation: livePulse 1.8s ease-in-out infinite; }
+.live-row.on #liveText { color: #a8403a; }
+.live-row .live-gift { color: #8a6420; font-variant-numeric: tabular-nums; }
+@keyframes livePulse { 0%, 100% { opacity: 1; } 50% { opacity: .32; } }
+
+.voice-line {
+  position: absolute; left: 50%; bottom: 110px; transform: translate(-50%, 6px);
+  max-width: min(780px, 74vw); padding: 9px 18px; border-radius: 12px;
+  background: rgba(26, 33, 40, .82); color: #f1f4f6;
+  font-size: 14px; line-height: 1.6; letter-spacing: .2px;
+  opacity: 0; transition: opacity .18s, transform .18s; pointer-events: none;
+}
+.voice-line.show { opacity: 1; transform: translate(-50%, 0); }
+.voice-line .who { color: #e8c17a; font-size: 12px; margin-right: 8px; }
+.voice-line .to-audience { color: #8fb6d6; font-size: 11px; margin-left: 10px; }
+
+/* ---- 声音：一个小小的开关和音量条，别抢 HUD 的地方 ---- */
+.sound-row { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
+.sound-btn {
+  pointer-events: auto; padding: 2px 9px; font-size: 11px; line-height: 1.5;
+  border-radius: 9px; border: 1px solid #d5e2ea; background: #eef4f8; color: #5d7080;
+}
+.sound-btn:hover { background: #e2eef6; }
+.sound-btn.muted { color: #9aa8b2; background: #f2f5f7; border-color: #e4eaee; }
+.sound-vol {
+  pointer-events: auto; width: 76px; height: 3px; appearance: none; -webkit-appearance: none;
+  background: #d5e2ea; border-radius: 2px; outline: none; cursor: pointer;
+}
+.sound-vol::-webkit-slider-thumb {
+  appearance: none; -webkit-appearance: none; width: 9px; height: 9px;
+  border-radius: 50%; background: #7f97a6; border: none;
+}
+.sound-vol::-moz-range-thumb { width: 9px; height: 9px; border-radius: 50%; background: #7f97a6; border: none; }
+
+/* ---- 需求：饱腹 / 精神 / 心情 三条小条 ---- */
+.needs-row { display: flex; align-items: center; gap: 8px; margin-top: 7px; font-size: 10px; color: #6b7d8a; }
+.needs-row .need { display: flex; align-items: center; gap: 4px; }
+.needs-row .need i { font-style: normal; color: #7d8f9c; }
+.need-bar { display: block; width: 54px; height: 5px; border-radius: 3px; background: #dde7ee; overflow: hidden; }
+.need-fill { display: block; height: 100%; width: 80%; border-radius: 3px; background: #6fa88a; transition: width .3s, background .3s; }
+.need-fill.low { background: #d98a6a; }
+.need-fill.mid { background: #d9b46a; }
+.needs-emotion { padding: 1px 7px; border-radius: 9px; background: #f1f5f8; border: 1px solid #dde7ee; color: #5d7080; }
+.bank-btn {
+  pointer-events: auto; margin-left: auto; padding: 1px 8px; font-size: 10px; line-height: 1.6;
+  border-radius: 8px; border: 1px solid #d5e2ea; background: #eef4f8; color: #5d7080;
+}
+.bank-btn:hover { background: #e2eef6; }
+
+/* ---- 银行面板 ---- */
+/* 右下角是小地图：面板整体往左让一格，既不压地图也不用滚动 */
+.bank { width: 344px; right: 214px; max-height: calc(100% - 36px); overflow-y: auto; }
+.bank-line { display: flex; align-items: baseline; gap: 6px; font-size: 12px; color: #5d7080; padding: 8px 10px; border-radius: 8px; background: #f1f5f8; }
+.bank-line strong { font-size: 19px; color: #8a6420; font-variant-numeric: tabular-nums; }
+.bank-line em { font-style: normal; font-size: 11px; color: #7d8f9c; }
+.bank-tip { margin-top: 6px; font-size: 11px; color: #7d8f9c; line-height: 1.6; }
+.bank .actions { margin-top: 9px; display: flex; gap: 7px; flex-wrap: wrap; }
+.panel-sub { margin-top: 14px; margin-bottom: 7px; font-size: 12px; font-weight: 600; color: #4a5b68; }
+.help { width: 380px; }
+.help-goals { display: flex; flex-direction: column; gap: 8px; }
+.help-goals > div { font-size: 12px; line-height: 1.7; color: #405160; background: #f7fafc; border: 1px solid #e0e9ef; border-radius: 9px; padding: 8px 10px; }
+.help-goals b { color: #2f6f9e; }
+.help-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 10px; font-size: 11px; color: #546675; }
+.help-keys span { white-space: nowrap; }
+.help-keys kbd { display: inline-block; min-width: 18px; text-align: center; padding: 1px 5px; margin-right: 3px; border-radius: 5px; background: #eef3f7; border: 1px solid #cdd9e2; font: 600 11px/1.5 "Microsoft YaHei", sans-serif; color: #2f4351; }
+.upgrade-list { display: flex; flex-direction: column; gap: 7px; }
+.upgrade {
+  display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 9px;
+  background: #f7fafc; border: 1px solid #e0e9ef;
+}
+.upgrade .u-body { flex: 1; min-width: 0; }
+.upgrade .u-name { font-size: 12px; font-weight: 600; color: #33434f; }
+.upgrade .u-desc { font-size: 10px; color: #6b7d8a; margin-top: 2px; }
+.upgrade .u-detail { font-size: 10px; color: #90a1ad; margin-top: 3px; line-height: 1.5; }
+.upgrade button { flex: 0 0 auto; }
+.upgrade.owned { background: #f2f8f4; border-color: #d7e8dc; }
+.upgrade.owned .u-name { color: #4b7a5c; }
+.shop-ledger { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; font-size: 11px; color: #5d7080; }
+.shop-ledger .row { display: flex; flex-direction: column; gap: 1px; padding: 5px 8px; border-radius: 6px; background: #f7fafc; }
+.shop-ledger .row b { font-weight: 600; color: #33434f; }
+.shop-ledger .row span { color: #8a6420; font-variant-numeric: tabular-nums; }
+
+/* rora 的一天：她跟狐狸一样要吃饭要睡觉，也自己挣钱自己花。
+   面板上只放三样：她的身体、她今天的进出、她的结余——多了就变成报表 */
+.rora-panel { display: flex; flex-direction: column; gap: 5px; font-size: 11px; color: #5d7080; }
+.rora-panel .row { display: flex; align-items: baseline; gap: 6px; }
+.rora-panel .tri { display: flex; gap: 8px; }
+.rora-panel .tri-cell { flex: 1; min-width: 0; }
+.rora-panel .tri-cell span { display: block; font-size: 10px; color: #8fa0ac; margin-bottom: 2px; }
+.rora-panel .bar { display: block; height: 4px; border-radius: 2px; background: #e8eef2; overflow: hidden; }
+.rora-panel .row b { min-width: 58px; font-weight: 600; color: #33434f; }
+.rora-panel .bar { flex: 1; height: 5px; border-radius: 3px; background: #e8eef2; overflow: hidden; }
+.rora-panel .bar i { display: block; height: 100%; border-radius: 3px; background: #7ba7c0; }
+.rora-panel .bar i.low { background: #c98b5a; }
+.rora-panel .ledger { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 2px; }
+.rora-panel .ledger .cell { padding: 4px 6px; border-radius: 6px; background: #f7fafc; text-align: center; }
+.rora-panel .ledger .cell b { display: block; font-size: 12px; color: #33434f; font-variant-numeric: tabular-nums; }
+.rora-panel .ledger .cell span { font-size: 10px; }
+.rora-panel .ledger .cell span { color: #7d8f9c; }
+.rora-panel .net { color: #8a6420; font-variant-numeric: tabular-nums; }
+.rora-panel .net.ok { color: #3f7f5f; }
+/* 存起来不是花掉：数字不加负号，颜色也比"花掉"轻一格 */
+.rora-panel .aside { color: #6b8fa8; }
+.rora-panel .doing { color: #7d8f9c; }
+
+/* ---- 直播画面：屏幕上只留一个说话气泡 ----
+   观众不看 HUD，也不需要知道按哪个键。这里把能藏的都藏掉，
+   只留下"谁在说话、说了什么"——其余交给镜头和走动的人。 */
+body.cinema #hud,
+body.cinema #minimapWrap,
+body.cinema #prompt,
+body.cinema #editPanel,
+body.cinema #bankPanel,
+body.cinema #helpPanel,
+body.cinema .vignette { display: none !important; }
+
+/* 进/退画面时的那一句提示：还在，但退到最后面，说完就没了 */
+body.cinema .toast {
+  top: auto; bottom: 190px; padding: 6px 14px; font-size: 12px; letter-spacing: .4px;
+  background: rgba(14, 20, 27, .52); border: 1px solid rgba(255, 255, 255, .08);
+}
+
+/* 对话框改成气泡：深色半透明玻璃，字号放大到"隔着一米也能读" */
+body.cinema #dialog {
+  bottom: 76px; width: min(660px, calc(100% - 80px));
+  padding: 22px 28px 20px; border-radius: 20px;
+  background: rgba(12, 18, 24, .84);
+  border: 1px solid rgba(255, 255, 255, .10);
+  box-shadow: 0 24px 64px rgba(4, 10, 16, .42);
+  color: #f3f6f8;
+  transition: opacity .34s, transform .34s;
+}
+body.cinema #dialog.hidden { transform: translate(-50%, 14px); }
+body.cinema #dialog .dialog-head { margin-bottom: 8px; }
+body.cinema #dialog .dialog-name { color: #e8c17a; font-size: 13px; font-weight: 600; letter-spacing: .8px; }
+body.cinema #dialog .dialog-role { color: rgba(226, 236, 244, .48); font-size: 11px; }
+body.cinema #dialog .dialog-text { font-size: 19px; line-height: 1.72; min-height: 0; }
+body.cinema #dialog .dialog-foot { display: none; }
+
+/* 路上偶遇说的一句：同一套气泡，同一个位置。两者不会同时出现 */
+body.cinema .voice-line {
+  bottom: 76px; max-width: min(660px, calc(100% - 80px));
+  padding: 16px 24px; border-radius: 18px; font-size: 18px; line-height: 1.68;
+  background: rgba(12, 18, 24, .84);
+  border: 1px solid rgba(255, 255, 255, .10);
+  box-shadow: 0 24px 64px rgba(4, 10, 16, .42);
+  transition: opacity .34s, transform .34s;
+}
+body.cinema .voice-line .who { font-size: 13px; letter-spacing: .8px; }
+
+/* 换台词：字从下面轻轻浮上来一点，不是"跳"过去 */
+@keyframes dialog-line-in {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: none; }
+}
+.dialog-text.swap { animation: dialog-line-in .22s ease-out; }
+
+/* 观众就是镜头：直播画面里不用再标"对镜头"，也别留一个鼠标指针 */
+body.cinema .voice-line .to-audience { display: none; }
+body.cinema { cursor: none; }
+
+/* ---- 新直播间画面：只在 cinema/直播模式显示 ---- */
+.stream-hud { display: none; }
+body.cinema #streamHud {
+  display: block; position: fixed; inset: 0; z-index: 35; pointer-events: none;
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+body.cinema .stream-top {
+  position: absolute; top: 22px; left: 24px; display: flex; align-items: center; gap: 8px;
+  padding: 7px 12px; border-radius: 999px; color: #f6f7fb;
+  background: rgba(10, 16, 22, .62); border: 1px solid rgba(255,255,255,.14);
+  backdrop-filter: blur(10px); font-size: 12px; letter-spacing: .08em;
+}
+body.cinema .stream-top b { color: #ff6b63; font-weight: 800; letter-spacing: .16em; }
+body.cinema .stream-top span:last-child { color: rgba(246,247,251,.72); letter-spacing: .02em; }
+body.cinema .stream-live-dot { width: 7px; height: 7px; border-radius: 50%; background: #ff4d45; box-shadow: 0 0 0 4px rgba(255,77,69,.18); animation: livePulse 1.8s ease-in-out infinite; }
+body.cinema .stream-chat {
+  position: absolute; left: 24px; bottom: 120px; width: min(360px, 32vw);
+  display: flex; flex-direction: column; gap: 6px;
+  text-shadow: 0 1px 3px rgba(0,0,0,.75);
+}
+body.cinema .stream-msg {
+  align-self: flex-start; max-width: 100%; padding: 7px 10px;
+  border-radius: 10px; background: rgba(10,16,22,.48);
+  color: rgba(246,247,251,.9); font-size: 13px; line-height: 1.45;
+  animation: dialog-line-in .2s ease-out;
+}
+body.cinema .stream-msg b { color: #ffd28a; font-weight: 600; margin-right: 6px; }
+body.cinema .stream-msg.gift { border-left: 2px solid #ffb45e; color: #ffe4b8; }
+body.cinema .stream-gift {
+  position: absolute; left: 50%; bottom: 210px; transform: translateX(-50%);
+  color: #ffe4b8; font-size: 14px; text-shadow: 0 2px 10px rgba(0,0,0,.7);
+  opacity: 0; transition: opacity .2s;
+}
+body.cinema .stream-gift.on { opacity: 1; }
+

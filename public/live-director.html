@@ -1,0 +1,852 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>my-world · 长期生活导演</title>
+<style>
+  html,body { margin:0; width:100%; height:100%; overflow:hidden; background:#0b1015; }
+  iframe { display:block; width:100%; height:100%; border:0; }
+</style>
+</head>
+<body>
+<iframe id="game" allow="autoplay; fullscreen" title="my-world"></iframe>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const token = q.get('token') || '';
+  const frame = document.getElementById('game');
+  frame.src = `/?${token ? `token=${encodeURIComponent(token)}&` : ''}live=1&auto=1`;
+
+  const SAVE_KEY = 'my-world-long-life-v1';
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const pick = (list) => list[Math.floor(Math.random() * list.length)];
+  const num = (v, fallback = 0) => Number.isFinite(Number(v)) ? Number(v) : fallback;
+  const spokenLabel = (action) => action === 'invite' ? '出去走走' : action === 'confess' ? '把话说开' : '道个歉';
+
+  function loadLife() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+      if (raw && raw.version === 1) return raw;
+    } catch {}
+    return {
+      version: 1,
+      day: 0,
+      period: '',
+      goal: null,
+      roomMode: null,
+      roomSince: 0,
+      sleepDay: 0,
+      sleepNight: null,
+      workDay: 0,
+      eatAt: 0,
+      talkAt: 0,
+      counters: { work: 0, talk: 0, buy: 0, sleep: 0, explore: 0, social: 0 },
+      history: [],
+      lastAction: 0,
+      lastSummary: '',
+      plan: null,
+      pendingSpoken: null,
+      datePlaceDone: 0,
+      datePlaceTry: null,
+      pos: null,
+      scene: 'street',
+      room: null
+    };
+  }
+
+  let life = loadLife();
+  let world = null;
+  let busy = false;
+  let started = false;
+  let talkStarted = 0;
+  let morningDay = 0;
+  let intentPending = false;
+  let planError = '';
+  // 生活大脑这一拍给的意图。20~40 秒换一次，Fox 像真人一样隔一会儿才改主意。
+  let currentIntent = null;
+  let intentAt = 0;
+  let nextIntentAt = 0;
+  let wanderStreak = 0;   // 连续游荡意图计数，>=2 时抑制一次，逼大脑换主意
+
+  function saveLife() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(life)); } catch {}
+  }
+
+  function api() {
+    try {
+      const w = frame.contentWindow;
+      if (!w || !w.myWorld) return null;
+      world = w;
+      return w.myWorld;
+    } catch { return null; }
+  }
+
+  function dist(a, b) {
+    if (!a || !b) return Infinity;
+    return Math.hypot(a.x - b.x, a.z - b.z);
+  }
+
+  function dayHash(day) {
+    let h = 0;
+    for (const ch of String(day)) h = (h * 131 + ch.charCodeAt(0)) % 9973;
+    return h;
+  }
+
+  function chooseGoal(day) {
+    const goals = ['earn', 'social', 'explore', 'rest', 'earn'];
+    return goals[dayHash(day) % goals.length];
+  }
+
+  function newDay(clock) {
+    if (!clock) return;
+    const day = num(clock.day, 1);
+    if (life.day === day) return;
+    if (life.day > 0) {
+      const summary = `第${life.day}天：工作${life.counters.work}次，说话${life.counters.talk}次，探索${life.counters.explore}次`;
+      life.history.push({ day: life.day, summary });
+      if (life.history.length > 14) life.history.shift();
+      life.lastSummary = summary;
+    }
+    life.day = day;
+    life.goal = chooseGoal(day);
+    life.workDay = 0;
+    life.eatAt = 0;
+    life.talkAt = 0;
+    life.period = '';
+    life.plan = null;
+    life.roomMode = null;
+    saveLife();
+  }
+
+  function note(type, payload = {}) {
+    try { api()?.memory?.note?.(type, payload); } catch {}
+  }
+
+  function roomTimeout() {
+    // roomSince=0 表示没有有效的进房计时（如躲雨/计划进店没打点），
+    // 旧写法 Date.now()-0 恒 >15000，会让房间里每 2 秒被赶出去一次。
+    if (!life.roomSince) return false;
+    return Date.now() - life.roomSince > 15000;
+  }
+
+  async function leaveRoom(api) {
+    life.roomMode = null;
+    life.roomSince = 0;
+    saveLife();
+    try { api.goStreet?.(); } catch {}
+    await sleep(1200);
+  }
+
+  async function ensureWork(api, p) {
+    if (life.workDay === life.day) return false;
+    life.roomMode = 'work';
+    life.roomSince = Date.now();
+    saveLife();
+    try {
+      await api.brain.goto('home');
+      await sleep(700);
+      const started = api.work.start();
+      if (!started?.running || started.blocked) {
+        await leaveRoom(api);
+        return false;
+      }
+      api.work.boost?.(10);
+      await sleep(4500);
+      const state = api.work.state();
+      if (state?.running) api.work.finish();
+      life.workDay = life.day;
+      life.counters.work += 1;
+      note('aided', { what: '今天在家做完了一件活' });
+      try { api.rora.note?.('gained', { amount: 68 }); } catch {}
+      saveLife();
+    } catch {}
+    await leaveRoom(api);
+    return true;
+  }
+
+  // 坐到家里餐桌边。落点在门口 (0,2.8)，直线冲向餐桌会穿过门口 portal
+  // 被传回街上；先退到房间内侧再横走，才稳稳坐到餐椅上。
+  async function sitAtHomeTable(api) {
+    await api.enterRoom?.('home', 0);
+    await sleep(900);
+    const room = api.brain.perceive?.().room;
+    if (room?.buildingId !== 'home') return false;
+    await api.brain.walkTo(0, 1.0, { timeout: 6000 });
+    await api.brain.walkTo(4, 1.0, { timeout: 6000 });
+    await api.brain.walkTo(8, 1.0, { timeout: 6000 });
+    await sleep(350);
+    api.brain.sit();
+    const st = api.brain.state?.();
+    return st?.scene === 'room' && Boolean(st?.seated);
+  }
+
+  async function ensureEat(api, p) {
+    if (Date.now() - life.eatAt < 90000) return false;
+    // 先记冷却，失败也不会反复空跑。
+    life.eatAt = Date.now();
+    life.roomMode = 'eat';
+    life.roomSince = Date.now();
+    saveLife();
+    try {
+      // 人饿了先看看家里有没有存的；有就回家吃，不必跑一趟超市。
+      const foodAtHome = (api.needs?.food?.() || []).some((line) => line.qty > 0);
+      let canEat = foodAtHome;
+      if (!foodAtHome) {
+        // 家里没吃的才去买。结账后食物进的是家里的 pantry。
+        await api.enterRoom?.('market');
+        await sleep(900);
+        const r = api.brain.perceive?.();
+        if (r?.scene === 'room' && r?.room?.buildingId === 'market') {
+          // 商品名必须用真实菜单名；“面包”不是商品名，会买不到。
+          const buyR = await api.brain.buy(['全麦面包'], { timeout: 12000 });
+          canEat = Boolean(buyR?.ok);
+          life.counters.buy += canEat ? 1 : 0;
+        }
+      }
+      // 买到（或家里有存货）才回家坐餐桌吃；否则不演空落落的一顿。
+      if (canEat && await sitAtHomeTable(api)) {
+        const result = api.needs?.eat?.();
+        if (result?.ok || result?.good) {
+          note('ate', { what: '回家坐餐桌吃了' + (result.good || result.name || '东西'), at: 'home-table' });
+          saveLife();
+        }
+      }
+    } catch {}
+    await leaveRoom(api);
+    return true;
+  }
+
+  // "今晚"的编号：中午以前算前一晚。
+  // 以前按世界日（day）判断今天睡过没有：22:00 上床记第 N 天，过了零点就是第 N+1 天，
+  // 于是凌晨 1 点才上床的那一晚，会让第二天晚上被判成"今天已经睡过"，一整夜在街上游荡。
+  function nightKey(clock) {
+    if (!clock) return life.day;
+    const day = num(clock.day, 1);
+    return num(clock.hour, 12) < 12 ? day - 1 : day;
+  }
+
+  // 世界时间换算成现实毫秒：在床上的硬上限、兜底都要按世界时间算，
+  // 不能写死现实秒——4 小时一天时，120 秒只相当于世界 12 分钟。
+  function worldMinutesToMs(minutes, clock) {
+    const scale = Math.max(0.1, num(clock?.scale, 6)); // 世界分钟 / 现实分钟
+    return (minutes / scale) * 60000;
+  }
+
+  async function sleepAtHome(api, p) {
+    const tonight = nightKey(api.time?.clock?.());
+    if (life.sleepNight === tonight) return false;
+    life.roomMode = 'sleep';
+    life.roomSince = Date.now();
+    saveLife();
+    try {
+      // 床在二楼卧室 home:1，不在一楼客厅。上楼，从床右侧靠近躺位
+      // （正前方有床尾凳挡着，站正前方只会坐到凳子上，躺不下去）。
+      await api.enterRoom?.('home', 1);
+      await sleep(900);
+      const room = api.brain.perceive?.().room;
+      if (room?.buildingId !== 'home' || room?.floor !== 1) return false;
+      await api.brain.walkTo(1.9, -0.6, { timeout: 8000 });
+      await sleep(400);
+      const sat = api.brain.sit();
+      const st = api.brain.state?.();
+      // 只有真的躺下（pose=lie）才算睡了；坐到凳子上不算，别虚记计数。
+      if (st?.pose !== 'lie') return false;
+      life.sleepDay = life.day;
+      life.sleepNight = tonight;
+      life.counters.sleep += 1;
+      note('talked', { what: '夜里上床躺下了', seat: sat?.seat });
+      saveLife();
+    } catch {}
+    return true;
+  }
+
+  async function social(api, p, intent = null) {
+    const companion = p.companion;
+    // "话到了嘴边"（invite / confess / apologize）不该被 50 秒的闲聊节流挡住，
+    // 但也要留 20 秒间隔，免得连着两拍重复开口。
+    const spoken = Boolean(intent && ['invite', 'confess', 'apologize'].includes(intent.action));
+    const gap = spoken ? 20000 : 50000;
+    // 印象影响身体：心里凉着的时候，不会为了随便聊两句就凑过去。
+    const cold = Number(p.impressions?.fox?.warmth ?? 0) <= -12;
+    if (companion && !companion.asleep && Date.now() - life.talkAt > gap) {
+      const d = dist(p.position, { x: companion.x, z: companion.z });
+      const willing = d < 3.1 || spoken || Math.random() < 0.55;
+      if (willing && (spoken || !cold || Math.random() < 0.4)) {
+        busy = true; busySince = Date.now();
+        try {
+          if (d >= 3.1) await api.brain.walkTo(companion.x - 1.4, companion.z + 0.7, { timeout: 8000 });
+          api.rora.talk({ initiator: 'fox', purpose: spoken ? intent.action : 'chat' });
+          talkStarted = Date.now();
+          life.talkAt = Date.now();
+          life.counters.talk += 1;
+          life.counters.social += 1;
+          if (spoken) life.pendingSpoken = null;
+          note('talked', { what: spoken ? `想跟她说${spokenLabel(intent.action)}` : '和 rora 在街上说了几句' });
+          try { api.rora.note?.('talked', { what: '和 fox 在街上说了几句' }); } catch {}
+          saveLife();
+        } catch {}
+        busy = false;
+        await sleep(2200 + Math.random() * 2800);
+        return true;
+      }
+    } else if (spoken && (!companion || companion.asleep)) {
+      // 她此刻不在场或在睡觉：把想说的话先揣在心里，下次碰面再说，不原地打转
+      life.pendingSpoken = { action: intent.action, thought: intent.thought || '', at: Date.now() };
+      saveLife();
+      return false;
+    }
+    const person = (api.people?.nearby?.(7) || []).find((n) => n && n.id);
+    if (person) {
+      busy = true; busySince = Date.now();
+      try {
+        await api.brain.walkTo(person.x, person.z + 0.7, { timeout: 7000 });
+        api.people.talk(person.id);
+        life.counters.social += 1;
+        note('talked', { what: `和 ${person.name || '镇上的人'} 说了几句` });
+        saveLife();
+      } catch {}
+      busy = false;
+      await sleep(1800 + Math.random() * 2600);
+      return true;
+    }
+    return false;
+  }
+
+  // 把 AI 写的那句"上午去街角那家没进过的小店坐坐"落实成一个具体去处。
+  // 认得出建筑就直奔它；认不出就按这天这个时段稳定挑一个地方，保证每个时段方向不同。
+  const PLACE_HINTS = [
+    [{ re: /咖啡|喝一杯|坐坐|小店/, ids: ['cafe', 'book'] }],
+    [{ re: /电影|影院|看一场|放映/, ids: ['cinema'] }],
+    [{ re: /书|翻翻|看报|读/, ids: ['book'] }],
+    [{ re: /面包|面包房|面包店/, ids: ['side-c'] }],
+    [{ re: /买|吃|超市|采购|早餐|晚饭/, ids: ['market'] }],
+    [{ re: /逛|商场|街市/, ids: ['mall'] }],
+    [{ re: /寄|邮局|信/, ids: ['post'] }],
+    [{ re: /公园|散步|走走|溜达|晒|发呆|看海|江边/, ids: ['park'] }],
+    [{ re: /回家|在家|屋里|歇|睡/, ids: ['home'] }]
+  ];
+  function intentFor(planText, p, period) {
+    const buildings = p.buildings || [];
+    const idSet = new Set(buildings.map((b) => b.id));
+    const text = String(planText || '');
+    let ids = null;
+    for (const group of PLACE_HINTS) {
+      for (const hint of group) {
+        if (hint.re.test(text)) { ids = hint.ids.filter((id) => idSet.has(id)); break; }
+      }
+      if (ids?.length) break;
+    }
+    if (!ids || !ids.length) {
+      // 计划没写具体地点：把可去的公共建筑当候选，按天+时段错开
+      ids = buildings
+        .filter((b) => ['shop', 'cinema', 'mall', 'house', 'gate'].includes(b.type) && b.id !== 'rora')
+        .map((b) => b.id);
+    }
+    if (!ids.length) return null;
+    const pickKey = `${life.day}|${period}`;
+    const target = ids[dayHash(pickKey) % ids.length];
+    // 是"走走/散步"就走到门口不进门，其余进去待一会儿
+    const outdoor = /走走|散步|溜达|逛|晒|发呆|江边|转转/.test(text);
+    return { target, outdoor, text: text.slice(0, 40) };
+  }
+
+  let busySince = 0;
+  // 向游戏侧的生活大脑要一个"接下来做什么"的意图。
+  // 意图驱动取代旧的日计划规则树：Fox 每 20~40 秒才改一次主意，其余时间就照着当前意图过。
+  // 大脑在 iframe 里，感知快照也由那边构造（只有他有直播），导演页不碰 live。
+  async function requestIntent(apiNow) {
+    if (intentPending || Date.now() < nextIntentAt) return;
+    intentPending = true;
+    try {
+      const decide = apiNow.lifeBrain?.decide;
+      if (typeof decide !== 'function') throw new Error('no-life-brain');
+      const intent = await decide('fox');
+      if (intent) {
+        // 游荡抑制：真人不会连续好几拍都在外面走来走去。
+        // 大脑卡在"去巷子走走"的思维定式时，连续第 2 次 walk/visit 起判为无效，
+        // 这一拍不动、早点再问，配合 prompt 里的生存引导逼它去吃/睡/干活。绝不回退写死脚本。
+        const wandering = intent.action === 'walk' || intent.action === 'visit';
+        if (wandering) wanderStreak += 1; else wanderStreak = 0;
+        if (wanderStreak >= 2) {
+          wanderStreak = 0;
+          intentAt = 0;
+          currentIntent = null;
+          nextIntentAt = Date.now() + 6000 + Math.random() * 5000;
+        } else {
+          currentIntent = intent;
+          intentAt = Date.now();
+          nextIntentAt = intentAt + 20000 + Math.random() * 20000;
+          life.lastSummary = intent.thought || '';
+          // 今天的打算要交回 iframe：下一拍的感知里要带着它，日子才接得上。
+          if (intent.plan) { try { apiNow.lifeBrain?.notePlan?.('fox', intent.plan); } catch {} }
+          saveLife();
+        }
+      } else {
+        // 大脑暂时不在线：这一拍不动，20 秒后重试；绝不回退到写死的巡逻脚本。
+        nextIntentAt = Date.now() + 20000;
+      }
+      planError = '';
+    } catch (e) {
+      planError = String(e?.message || e);
+      nextIntentAt = Date.now() + 20000;
+    } finally {
+      intentPending = false;
+    }
+  }
+
+  // 把生活大脑的意图落实成已有执行动作。返回 true 表示这一拍已被意图接管。
+  // 动作：work 干活 / eat 吃 / sleep 睡 / social 找 Rora 说话 / walk|visit 去某地 / sit 坐 / idle 待着。
+  async function actOnIntent(apiNow, p, intent) {
+    const action = intent.action;
+    const period = p.time?.period || '';
+    // 工作：只在白天、且今天还没做过
+    if (action === 'work') {
+      if (period === 'day' && life.workDay !== life.day) { if (await ensureWork(apiNow, p)) return true; }
+      return false;
+    }
+    if (action === 'eat') {
+      if (Date.now() - life.eatAt > 90000) { if (await ensureEat(apiNow, p)) return true; }
+      return false;
+    }
+    if (action === 'sleep') {
+      if (await sleepAtHome(apiNow, p)) return true;
+      return false;
+    }
+    // 大脑给的动作叫 talk（不是 social）。以前这里只认 social，talk 就掉进了
+    // "原地踱步"那个分支——LLM 明明说"去找她说话"，画面上他在原地转。
+    // invite / confess / apologize 是"话到了嘴边"：走过去，由恋爱状态机决定
+    // 她这一刻肯不肯接这个话头（规则只做校验，不替他决定什么时候说）。
+    if (action === 'invite' || action === 'confess' || action === 'apologize') {
+      if (await social(apiNow, p, intent)) return true;
+      return false;
+    }
+    if (action === 'talk' || action === 'social' || intent.with === 'rora') {
+      if (await social(apiNow, p)) return true;
+      return false;
+    }
+    if (action === 'walk' || action === 'visit') {
+      const spot = resolvePlace(apiNow, intent.place, p);
+      if (!spot) return false;
+      busy = true; busySince = Date.now();
+      try {
+        if (spot.outdoor) {
+          await apiNow.brain.walkTo(spot.x, spot.z, { timeout: 14000 });
+          await sleep(3200 + Math.random() * 3500);
+        } else {
+          await apiNow.brain.goto(spot.id);
+          life.roomMode = 'visit'; life.roomSince = Date.now(); saveLife();
+          // 进店别干站着：有座位就走过去坐下待一会，像个真的客人。
+          await sleep(500);
+          const seats = (apiNow.brain.perceive?.().nearby || []).filter((n) => n.type === 'seat' && n.distance < 12);
+          if (seats.length) {
+            const seat = seats[0];
+            try {
+              await apiNow.brain.walkTo(seat.x, seat.z, { timeout: 7000 });
+              apiNow.brain.sit();
+            } catch {}
+          }
+          await sleep(4200 + Math.random() * 3500);
+          try { apiNow.brain.stand(); } catch {}
+          await leaveRoom(apiNow);
+        }
+        life.counters.explore += 1;
+        saveLife();
+      } catch {}
+      busy = false;
+      await sleep(1400 + Math.random() * 2200);
+      return true;
+    }
+    if (action === 'sit') {
+      const seat = (p.nearby || []).find((n) => n.type === 'seat' && n.distance < 10);
+      if (seat) {
+        busy = true; busySince = Date.now();
+        try { await apiNow.brain.walkTo(seat.x, seat.z, { timeout: 8000 }); apiNow.brain.sit(); } catch {}
+        busy = false;
+        await sleep(3600 + Math.random() * 5000);
+        return true;
+      }
+      return false;
+    }
+    // idle / 说不出的：在原地附近慢慢走一段，像人发呆踱步。
+    busy = true; busySince = Date.now();
+    try {
+      const b = (p.buildings || []).find((x) => x.id === 'home');
+      const base = b ? b.door : p.position;
+      await apiNow.brain.walkTo(base.x + Math.random() * 8 - 4, base.z + 3 + Math.random() * 4, { timeout: 9000 });
+      await sleep(2600 + Math.random() * 3200);
+    } catch {}
+    busy = false;
+    return true;
+  }
+
+  // 意图里的地点名 → 建筑 id / 门口坐标 / 是否只在户外走走。
+  function resolvePlace(apiNow, place, p) {
+    if (!place) return null;
+    const buildings = p.buildings || [];
+    const b = buildings.find((x) => x.id === place);
+    if (b) return { id: b.id, x: b.door.x, z: b.door.z, outdoor: false };
+    if (place === 'park' || place === 'plaza') {
+      const spot = place === 'park' ? { x: -6, z: 14 } : { x: 8, z: 8 };
+      return { id: null, ...spot, outdoor: true };
+    }
+    // 大脑写了自由文本（如"街角面包房"）：复用旧的关键词匹配
+    return intentFor(place, p, p.time?.period || '');
+  }
+
+  // setInterval 不会等上一次 act 跑完就再次触发。act 内部全是 await（走路、进房、睡觉），
+  // 一次可能跑十几秒，期间若有另一个 act 并发进来，就会出现"这个实例刚进店、那个实例立刻
+  // goStreet 出门"的交错，直播里看到的就是疯狂进出房间。用 acting 锁把决策串行化。
+  let acting = false;
+  let actingSince = 0;
+  async function act() {
+    if (acting) {
+      // 第二道保险：真有一次决策被吊住（对话冻结移动、进房间的 Promise 没回来），
+      // 超过 90 秒就放弃那一次，别让整个直播定格。
+      if (Date.now() - actingSince < 90000) return;
+      acting = false;
+    }
+    acting = true;
+    actingSince = Date.now();
+    try { await actInner(); }
+    catch { /* 单次决策出错不能让导演停摆 */ }
+    finally { acting = false; }
+  }
+
+  async function actInner() {
+    if (busy) {
+      if (Date.now() - busySince > 22000) { try { api()?.brain?.stop?.(); } catch {} busy = false; }
+      else return;
+    }
+    const apiNow = api();
+    if (!apiNow) return;
+    const p = apiNow.brain?.perceive?.();
+    if (!p) return;
+    // 记录当前位置，刷新后由导演把 Fox 带回上次站的地方。
+    if (p.scene === 'street') {
+      life.pos = { x: +p.position.x.toFixed(2), z: +p.position.z.toFixed(2) };
+      life.scene = 'street';
+    } else {
+      life.scene = 'room';
+      life.room = p.room || null;
+      life.pos = { x: +p.position.x.toFixed(2), z: +p.position.z.toFixed(2) };
+    }
+    saveLife();
+    const clock = apiNow.time?.clock?.();
+    if (clock) newDay(clock);
+    // 每隔一阵问生活大脑"接下来做什么"；大脑不在线就空着，不回退脚本。
+    if (!intentPending) requestIntent(apiNow);
+
+    if (!started) {
+      started = true;
+      try { world.__foxAutonomy?.setEnabled?.(false); } catch {}
+      await sleep(1600);
+      if (life.pos) {
+        busy = true;
+        try {
+          if (life.scene === 'room' && life.room?.buildingId) {
+            await apiNow.enterRoom(life.room.buildingId, life.room.floor || 0);
+            await apiNow.brain.walkTo(life.pos.x, life.pos.z, { timeout: 7000 });
+          } else {
+            await apiNow.brain.walkTo(life.pos.x, life.pos.z, { timeout: 9000 });
+          }
+        } catch {}
+        busy = false;
+      }
+    }
+    if (world.__foxAutonomy?.setEnabled) world.__foxAutonomy.setEnabled(false);
+
+    const now = Date.now();
+    if (now - life.lastAction < 1200) return;
+    life.lastAction = now;
+
+    // 在室内：这是主动进去工作/吃饭/睡觉，不是卡住。
+    if (p.scene !== 'street') {
+      // 兜底打点：刷新恢复进房、或 roomMode 被清但没走 leaveRoom 时 roomSince 可能是 0，
+      // 旧写法下 roomTimeout() 恒 false → 永远出不来，整天卡在房间里。补一个进房时间。
+      if (!life.roomSince) { life.roomSince = Date.now(); saveLife(); }
+      // 绝对超时：普通 roomMode 待够 22 秒离开，防止卡房间。
+      // 睡眠例外：上了床就该睡到天亮（下面的 period 判断负责叫醒）。
+      // 以前写死 120 秒现实时间，4 小时一天时只等于世界 12 分钟——半夜被拽下床、
+      // 当晚又因为"今天睡过了"再也躺不回去，后半夜在街上游荡。
+      // 现在按世界时间给 13 小时上限（覆盖整夜），只当死锁兜底。
+      const inBed = life.roomMode === 'sleep' && apiNow.brain.state?.().pose === 'lie';
+      const limit = inBed ? worldMinutesToMs(13 * 60, apiNow.time?.clock?.()) : 22000;
+      const overdue = Date.now() - life.roomSince > limit;
+      if (overdue) {
+        if (inBed) { try { apiNow.brain.stand(); } catch {} }
+        await leaveRoom(apiNow);
+        return;
+      }
+      if (life.roomMode === 'sleep') {
+        const period = p.time?.period || '';
+        if (period !== 'night') {
+          try { apiNow.brain.stand(); } catch {}
+          await leaveRoom(apiNow);
+        }
+        return;
+      }
+      if (life.roomMode === 'work' || life.roomMode === 'eat') {
+        if (roomTimeout()) await leaveRoom(apiNow);
+        return;
+      }
+      if (roomTimeout()) await leaveRoom(apiNow);
+      return;
+    }
+
+    const period = p.time?.period || '';
+    if (period !== life.period) {
+      life.period = period;
+      saveLife();
+      await sleep(900 + Math.random() * 1600);
+    }
+    // 一段对话超过 18 秒就由导演收尾。真人不会站着把十二句台词全念完，
+    // 更不会在同一个地方被对话钉死，后面的工作/回家路线全停掉。
+    if (p.talking) {
+      if (!talkStarted) talkStarted = now;
+      // 约会对话要多留时间：三步要一句一句走完，18 秒会把话掐断在半路，
+      // 约会永远到不了"完成"，好感也就永远不涨。
+      const talkLimit = (p.romance?.activeDate || p.companion?.dating) ? 60000 : 18000;
+      if (now - talkStarted > talkLimit) {
+        try { apiNow.rora.close(); } catch {}
+        talkStarted = 0;
+        life.talkAt = now;
+        saveLife();
+        await sleep(1200);
+      }
+      return;
+    }
+    talkStarted = 0;
+    if (p.walking) return;
+
+    // 正在约会：不再只是原地连弹三轮对话框，而是真去约会地点坐一坐/避雨，再推进下一步。
+    if (p.romance?.activeDate) {
+      const ad = p.romance.activeDate;
+      // 选了进影院坐一会儿：真的走进影院、坐下一起看一会儿银幕再出来
+      if (ad.step === 2 && ad.place === 'cinema' && life.datePlaceDone !== ad.startedAt) {
+        // 旧写法在进影院之前就把这段标记成"做过了"：只要第一次 goto 卡在门口/寻路超时，
+        // 这一步就永远不再出现，观众看到的是"说好去看电影，结果两个人在街上转"。
+        // 现在最多试两次，只有真的走完全程才算完成；两次都不成就放弃这一步往下走。
+        const trip = life.datePlaceTry?.startedAt === ad.startedAt
+          ? life.datePlaceTry
+          : { startedAt: ad.startedAt, tries: 0 };
+        life.datePlaceTry = trip;
+        if (trip.tries >= 2) {
+          life.datePlaceDone = ad.startedAt;
+          saveLife();
+        } else {
+          trip.tries += 1;
+          saveLife();
+          busy = true; busySince = Date.now();
+          let placed = false;
+          let sat = false;
+          try {
+            await apiNow.brain.goto('cinema');
+            life.roomMode = 'visit'; life.roomSince = Date.now(); saveLife();
+            await sleep(600);
+            // 座位不是每个都走得到：影厅里椅子摆成排，寻路常常停在过道，
+            // 只试第一个座位会变成"两个人站着看完"。挨着试最近的三排，坐下为止。
+            const seats = (apiNow.brain.perceive?.().nearby || [])
+              .filter((n) => n.type === 'seat')
+              .slice(0, 3);
+            for (const seat of seats) {
+              try { await apiNow.brain.walkTo(seat.x, seat.z, { timeout: 6000 }); } catch {}
+              try { if (apiNow.brain.sit?.()?.ok) { sat = true; break; } } catch {}
+            }
+            await sleep(6500);
+            try { apiNow.brain.stand(); } catch {}
+            await leaveRoom(apiNow);
+            placed = true;
+          } catch {}
+          finally { busy = false; }
+          if (placed) {
+            life.datePlaceDone = ad.startedAt;
+            if (sat) note('date', { what: '一起看了场电影' });
+            saveLife();
+          } else {
+            // 没进去、或进去了没出来：别把"正在看电影"的状态留在存档里
+            try { apiNow.brain.stand?.(); } catch {}
+            if (life.roomMode) { try { await leaveRoom(apiNow); } catch {} }
+          }
+          return;
+        }
+      }
+      // 约会中途下雨：先靠去咖啡馆屋檐附近再说话
+      if (p.weather?.raining && now - life.talkAt > 9000) {
+        const cafeSpot = resolvePlace(apiNow, 'cafe', p);
+        if (cafeSpot && dist(p.position, cafeSpot) > 5) {
+          busy = true; busySince = Date.now();
+          try { await apiNow.brain.walkTo(cafeSpot.x, cafeSpot.z, { timeout: 8000 }); } catch {}
+          busy = false;
+        }
+      }
+      if (now - life.talkAt > 9000) {
+        busy = true; busySince = Date.now();
+        try {
+          const c = p.companion;
+          if (c && dist(p.position, { x: c.x, z: c.z }) > 3.2) {
+            await apiNow.brain.walkTo(c.x - 1.4, c.z + 0.7, { timeout: 8000 });
+          }
+          apiNow.rora.talk({ initiator: 'fox', purpose: 'date' });
+          talkStarted = Date.now();
+          life.talkAt = Date.now();
+          saveLife();
+        } catch {}
+        busy = false;
+      }
+      return;
+    }
+
+    // 之前心里攒着没说出口的话（邀约/告白/道歉），现在她醒了也在街上，就去把话说完
+    if (life.pendingSpoken) {
+      if (now - (life.pendingSpoken.at || 0) > 15 * 60 * 1000) {
+        life.pendingSpoken = null;
+        saveLife();
+      } else if (p.companion && !p.companion.asleep && now - life.talkAt > 20000) {
+        if (await social(apiNow, p, life.pendingSpoken)) return;
+      }
+    }
+
+    // 清晨先进一趟家门，不是整天在街上。之后出来再决定今天做什么。
+    if (period === 'dawn' && morningDay !== life.day) {
+      morningDay = life.day;
+      busy = true; busySince = Date.now();
+      try {
+        await apiNow.brain.goto('home');
+        life.roomMode = 'home'; life.roomSince = Date.now(); saveLife();
+        await sleep(4500 + Math.random() * 3500);
+        await leaveRoom(apiNow);
+      } catch {}
+      busy = false;
+      await sleep(1200 + Math.random() * 1600);
+      return;
+    }
+
+    const needs = p.needs || {};
+    const hunger = num(needs.hunger, 0);
+    const fatigue = num(needs.fatigue, 0);
+
+    // 生存优先：饿、困、雨。
+    if (hunger > 70) {
+      if (await ensureEat(apiNow, p)) return;
+    }
+    if (fatigue > 86 && period === 'night') {
+      if (await sleepAtHome(apiNow, p)) return;
+    }
+    if (p.weather?.raining && Math.random() < 0.6) {
+      busy = true; busySince = Date.now();
+      try {
+        await apiNow.brain.goto('cafe');
+        life.roomMode = 'shelter'; life.roomSince = Date.now(); saveLife();
+        await sleep(4000 + Math.random() * 3000);
+        await leaveRoom(apiNow);
+      } catch {}
+      busy = false;
+      await sleep(1800 + Math.random() * 2400);
+      return;
+    }
+
+    // 生活大脑的意图优先。它 20~40 秒才给一个，这一拍拿到就照着做一件事，
+    // 做完歇一会儿；不再有三步一回头的目的地规则树。
+    if (currentIntent && Date.now() - intentAt < 45000) {
+      if (await actOnIntent(apiNow, p, currentIntent)) return;
+      // 意图执行失败（例如夜里要工作）：当作一时兴起改了主意，清掉等下一个意图。
+      currentIntent = null;
+    }
+
+    // 还没拿到大脑意图 / 刚做完一件事：安静地坐一会儿或在附近踱步，
+    // 像人没有明确计划时的样子。绝不退回固定巡逻脚本。
+    const seat = (p.nearby || []).find((n) => n.type === 'seat' && n.distance < 8);
+    if (seat && Math.random() < 0.5) {
+      busy = true; busySince = Date.now();
+      try { await apiNow.brain.walkTo(seat.x, seat.z, { timeout: 8000 }); apiNow.brain.sit(); } catch {}
+      busy = false;
+      await sleep(3500 + Math.random() * 5000);
+      return;
+    }
+    busy = true; busySince = Date.now();
+    try {
+      const b = (p.buildings || []).find((x) => x.id === 'home');
+      const base = b ? b.door : p.position;
+      await apiNow.brain.walkTo(base.x + Math.random() * 8 - 4, base.z + 2 + Math.random() * 5, { timeout: 9000 });
+      await sleep(2600 + Math.random() * 3400);
+    } catch {}
+    busy = false;
+    await sleep(1600 + Math.random() * 3600);
+  }
+
+  // 下播暂停：测试阶段默认全开（不暂停）；将来要"下播就停生活"时调 setPaused(true)。
+  // 暂停同时传给游戏侧的两个生活大脑，Fox / Rora 一起停在同一拍上。
+  let directorPaused = q.get('pause') === '1';
+  function setPaused(value) {
+    directorPaused = Boolean(value);
+    try { api()?.lifeBrain?.setPaused?.(directorPaused); } catch {}
+    return directorPaused;
+  }
+  window.__director = {
+    get life() { return life; },
+    get busy() { return busy; },
+    get busySince() { return busySince; },
+    get acting() { return acting; },
+    get actingSince() { return actingSince; },
+    get planError() { return planError; },
+    get paused() { return directorPaused; },
+    get intent() { return currentIntent; },
+    get reloads() { return reloads; },
+    setPaused,
+    act,
+    // 自检用：把"这一夜该在床上的最长毫秒数"算出来看，防止有人把 13 小时又改回 2 分钟
+    bedLimitMs: (clock) => worldMinutesToMs(13 * 60, clock),
+    nightKey
+  };
+
+  // 页面守夜：直播无人值守，iframe 假死（WebGL 崩、内存爆）没人会去按刷新。
+  // 每 12 秒问一次心跳，连续 3 次没应答就重载 iframe；十分钟内最多重载 5 次，
+  // 免得"一加载就崩"变成无限刷新把 OBS 拖死。
+  let heartbeatFails = 0;
+  let reloads = 0;
+  let lastReloadAt = 0;
+  setInterval(() => {
+    let alive = false;
+    try { alive = Boolean(api()?.ping?.()); } catch { alive = false; }
+    if (alive) {
+      heartbeatFails = 0;
+      if (Date.now() - lastReloadAt > 600000) reloads = 0;
+      return;
+    }
+    heartbeatFails += 1;
+    if (heartbeatFails < 3) return;
+    heartbeatFails = 0;
+    if (reloads >= 5) return;
+    reloads += 1;
+    lastReloadAt = Date.now();
+    started = false;
+    world = null;
+    currentIntent = null;
+    intentAt = 0;
+    nextIntentAt = 0;
+    // 同一个 src 再赋一次，浏览器可能直接当成 no-op；先清空再挂回去才真的重载。
+    const src = frame.src;
+    try {
+      frame.src = 'about:blank';
+      setTimeout(() => { frame.src = src; }, 150);
+    } catch {}
+  }, 12000);
+  // URL 带 ?pause=1 时，导演页停了还不够：必须把暂停同步给 iframe 里两个生活大脑，
+  // 否则 Rora 的独立循环仍在 20-40 秒一次地跑。iframe 可能还没加载好，轮询等它就绪。
+  function syncInitialPause() {
+    if (!directorPaused) return true;
+    if (api()?.lifeBrain?.setPaused?.(true) !== undefined) return true;
+    return false;
+  }
+  if (directorPaused) {
+    const wait = setInterval(() => {
+      if (syncInitialPause()) clearInterval(wait);
+    }, 400);
+  }
+  setInterval(() => { if (!directorPaused) act(); }, 2000);
+  setTimeout(() => { if (!directorPaused) act(); }, 2200);
+})();
+</script>
+</body>
+</html>

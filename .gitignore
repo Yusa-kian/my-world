@@ -1,0 +1,22 @@
+# 依赖与构建产物：随时可由 npm ci / vite build 重新生成
+node_modules/
+dist/
+
+# 运行时数据（世界存档、日志）
+data/
+*.log
+
+# 素材与产物：体积大，不随代码走
+*.mp4
+*.zip
+*.png
+*.jpg
+shots*/
+check-shot/
+actor-check/
+assets-archive/
+
+# 备份与临时文件
+*.bak
+*.bak-*
+*.tmp

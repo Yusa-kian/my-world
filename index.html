@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>我的世界 · 街道</title>
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="hud">
+      <div class="title-row">
+        <span id="sceneTitle" class="scene-title">街道</span>
+        <span id="clock" class="clock">白天 12:00</span>
+      </div>
+      <div class="hint">WASD 移动 · E 交谈 / 坐下 / 拿货 · Q 换货 · G 帮忙 · R 结账 · B 银行 · T 时段 · Y 天气 · F 视角 · M 静音 · V 投屏 · L 开播 · K 直播画面 · H 玩法 · P 自主 · Tab 编辑</div>
+      <div class="wallet-row">
+        <span class="coin">◎</span>
+        <span id="walletCoins" class="coins">880</span>
+        <span class="coin-unit">世界币</span>
+        <span id="walletBasket" class="basket">篮子空着</span>
+        <button id="bankBtn" class="bank-btn" type="button">银行</button>
+      </div>
+      <div class="needs-row" id="needsRow">
+        <span class="need" title="饱腹">
+          <i>饱</i><span class="need-bar"><span id="needHunger" class="need-fill"></span></span>
+        </span>
+        <span class="need" title="精神">
+          <i>神</i><span class="need-bar"><span id="needFatigue" class="need-fill"></span></span>
+        </span>
+        <span class="need" title="心情">
+          <i>心</i><span class="need-bar"><span id="needMood" class="need-fill"></span></span>
+        </span>
+        <span id="needsEmotion" class="needs-emotion">平静</span>
+      </div>
+      <div class="live-row" id="liveRow">
+        <span class="live-dot"></span>
+        <span id="liveText">未开播 · L 开播</span>
+        <span id="liveGift" class="live-gift"></span>
+      </div>
+      <div class="sound-row">
+        <button id="soundBtn" class="sound-btn" type="button">声音 · 开</button>
+        <input id="soundVolume" class="sound-vol" type="range" min="0" max="100" value="80" aria-label="音量" />
+      </div>
+    </div>
+
+    <div id="streamHud" class="stream-hud" aria-live="polite">
+      <div class="stream-top"><span class="stream-live-dot"></span><b>LIVE</b><span data-stream-viewers>0 人</span></div>
+      <div class="stream-chat" data-stream-chat></div>
+      <div class="stream-gift" data-stream-gift></div>
+    </div>
+
+    <div id="editPanel" class="panel hidden">
+      <div class="panel-head">
+        <div class="panel-title">家具仓库</div>
+        <button id="closeBtn" class="ghost">完成</button>
+      </div>
+      <div id="selectedInfo" class="selected">未选中对象。点一下场景里的东西可以选中并拖动，也可以直接从下面的仓库里拿家具出来。</div>
+      <div id="actionRow" class="actions">
+        <button data-act="rotate">旋转 R</button>
+        <button data-act="scaleUp">放大 ]</button>
+        <button data-act="scaleDown">缩小 [</button>
+        <button data-act="duplicate">复制 C</button>
+        <button data-act="remove" class="danger">删除 Del</button>
+      </div>
+      <div id="catTabs" class="tabs"></div>
+      <div id="itemGrid" class="grid"></div>
+      <div class="buttons">
+        <button id="saveBtn">保存布局</button>
+        <button id="resetBtn">恢复默认</button>
+      </div>
+      <div class="tip">点家具卡片 = 放到人物旁边 · 拖动场景里的对象 = 移动 · 门和碰撞会跟着走</div>
+    </div>
+
+    <div id="bankPanel" class="panel bank hidden">
+      <div class="panel-head">
+        <div class="panel-title">镇上银行</div>
+        <button id="bankClose" class="ghost">关闭</button>
+      </div>
+      <div class="bank-line"><span>活期存款</span><strong id="bankSavings">0</strong><em>世界币</em></div>
+      <div class="bank-tip">日息 2% · 每天清晨结算 · 你付的钱进店主口袋，他补货自己掏钱</div>
+      <div class="actions">
+        <button id="bankDeposit100">存 100</button>
+        <button id="bankDepositAll">全存</button>
+        <button id="bankWithdraw100">取 100</button>
+      </div>
+      <div class="panel-sub">大件</div>
+      <div id="upgradeList" class="upgrade-list"></div>
+      <div class="panel-sub">镇上的店</div>
+      <div id="shopLedger" class="shop-ledger"></div>
+      <div class="panel-sub">rora 的一天</div>
+      <div id="roraPanel" class="rora-panel"></div>
+    </div>
+
+    <div id="helpPanel" class="panel help hidden">
+      <div class="panel-head">
+        <div class="panel-title">怎么玩</div>
+        <button id="helpClose" class="ghost">关闭 · H</button>
+      </div>
+      <div class="help-goals">
+        <div><b>挣钱</b>：坐到工作台按 E 接单，敲完交付拿世界币；钱能拿去商店买东西，也能在银行（B）存起来吃利息。</div>
+        <div><b>过日子</b>：饿了吃、困了睡、心情差了会走慢卖不上价。rora 自己也会饿会累、自己挣钱买饭，你陪她坐下、帮她忙，关系才会长。</div>
+        <div><b>看世界</b>：按 T 换时段、Y 变天气、F 切视角；影院坐下看电影，L 开播后观众只看到气泡，K 随时切回操作界面。</div>
+        <div><b>养小兽</b>：公园草丛里的蛋，走近按 E 孵出来；它会跟着你，靠近按 E 摸摸或喂食，亲密够了会长大。</div>
+      </div>
+      <div class="panel-sub">全部按键</div>
+      <div class="help-keys">
+        <span><kbd>WASD</kbd> 移动</span><span><kbd>E</kbd> 交谈 / 坐下 / 拿货 / 翻页</span>
+        <span><kbd>Q</kbd> 换一件货</span><span><kbd>G</kbd> 帮人</span>
+        <span><kbd>R</kbd> 结账</span><span><kbd>B</kbd> 银行</span>
+        <span><kbd>T</kbd> 时段</span><span><kbd>Y</kbd> 天气</span>
+        <span><kbd>F</kbd> 视角</span><span><kbd>M</kbd> 静音</span>
+        <span><kbd>V</kbd> 投屏本地视频</span><span><kbd>L</kbd> 开播 / 关播</span>
+        <span><kbd>K</kbd> 直播画面</span><span><kbd>Tab</kbd> 编辑布局</span>
+        <span><kbd>P</kbd> Fox 自主</span><span><kbd>H</kbd> 这页帮助</span><span><kbd>Esc</kbd> 关对话 / 起身</span>
+      </div>
+      <div class="tip">编辑布局时：点家具选中并拖动 · R 旋转 · [ ] 缩放 · C 复制 · Del 删除 · 保存布局后刷新仍在</div>
+    </div>
+
+    <div id="prompt" class="prompt"></div>
+    <div id="voiceLine" class="voice-line"></div>
+    <div id="toast" class="toast"></div>
+
+    <div id="dialog" class="dialog hidden">
+      <div class="dialog-head"><span id="dialogName" class="dialog-name"></span><span id="dialogRole" class="dialog-role"></span></div>
+      <div id="dialogText" class="dialog-text"></div>
+      <div id="dialogChoices" class="dialog-choices" hidden></div>
+      <div class="dialog-foot">E 继续 · Esc 结束</div>
+    </div>
+
+    <div id="minimapWrap" class="minimap">
+      <canvas id="minimap" width="180" height="180"></canvas>
+      <div class="mm-foot"><span id="mmLabel">街区 · 未探索</span><span id="mmPct">0%</span></div>
+    </div>
+
+    <div class="vignette"></div>
+    <div id="fade" class="fade"></div>
+    <script>
+      // 直接打开"观众看到的那一屏"：?cinema=1 或 ?live=1
+      // 写在主脚本之前，免得 HUD 先闪一下再消失
+      if (/[?&](cinema|live)=1/.test(location.search)) document.body.classList.add('cinema');
+    </script>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
